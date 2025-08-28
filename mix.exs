@@ -51,6 +51,7 @@ defmodule Dependents.Tree.MixProject do
     [
       {:dialyxir, "~> 1.0", only: :dev, runtime: false},
       {:ex_doc, "~> 0.22", only: :dev, runtime: false},
+      {:io_ansi_plus, "~> 0.1"},
       {:io_ansi_table, "~> 1.0"},
       {:persist_config, "~> 0.4", runtime: false}
     ]
