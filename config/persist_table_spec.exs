@@ -33,4 +33,4 @@ options = [
 ]
 
 config :dependents_tree,
-  table_spec: Spec.new(headers, options) |> Spec.develop()
+  table_spec: Spec.new(headers, options) |> Spec.expand()
