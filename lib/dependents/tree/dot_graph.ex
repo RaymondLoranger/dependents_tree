@@ -12,19 +12,23 @@ defmodule Dependents.Tree.DotGraph do
   A DOT graph line maps an app to a dependency. For example:
 
   ```
-  "noaa_observations"
-  "noaa_observations" -> "ex_doc" [label="~> 0.22"]
-  "ex_doc" -> "earmark_parser" [label="~> 1.4.0"]
-  "noaa_observations" -> "io_ansi_table" [label="~> 1.0"]
-  "noaa_observations" -> "persist_config" [label="~> 0.4"]
+  digraph "dependency tree" {
+    "noaa_observations"
+    "noaa_observations" -> "ex_doc" [label="~> 0.22"]
+    "ex_doc" -> "earmark_parser" [label="~> 1.4.44"]
+    "noaa_observations" -> "io_ansi_table" [label="~> 1.0"]
+    "noaa_observations" -> "log_reset" [label="~> 0.1"]
+    "noaa_observations" -> "persist_config" [label="~> 0.4"]
+  }
   ```
 
-  Converted into a `Dependents.Tree`, the above 5 lines become:
+  Converted into a `Dependents.Tree`, the above 6 lines become:
 
   ```
   %{
     # Number of local dependencies...
-    noaa_observations: [2],
+    noaa_observations: [3],
+    log_reset: [:noaa_observations],
     io_ansi_table: [:noaa_observations],
     persist_config: [:noaa_observations]
   }
@@ -49,18 +53,21 @@ defmodule Dependents.Tree.DotGraph do
   def to_tree({path, dir} = _dot_graph_path_and_dir, dirs) do
     tree =
       for line <- File.stream!(path), into: %{} do
-        with [app, dep] <- String.split(line, "->") |> Enum.map(&String.trim/1),
-             [_full, app] <- Regex.run(~r|^"(\w+)"$|, app),
+        # `Regex.run/3` returns all captures or nil if no match occurred.
+        with [_full, app, dep] <-
+               Regex.run(~r/^\s\s"(\w+)" -> "(\w+)" \[.+\]$/, line),
+             # Must be a local app...
              true <- app == dir,
-             [_full, dep] <- Regex.run(~r|^"(\w+)" \[.+\]$|, dep),
+             # Must be a local dep...
              true <- dep in dirs do
           {String.to_atom(dep), [String.to_atom(dir)]}
         else
+          # Will become a single map entry (key-value pair).
           _non_matched -> {String.to_atom(dir), nil}
         end
       end
 
-    # [Number of dependencies for `app`]...
+    # Replace `nil` with number of local dependencies for `app`...
     Map.put(tree, String.to_atom(dir), [map_size(tree) - 1])
   end
 

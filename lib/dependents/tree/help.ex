@@ -25,8 +25,8 @@ defmodule Dependents.Tree.Help do
     texts = ["usage:", " #{@escript}"]
     filler = String.pad_leading("", Enum.join(texts) |> String.length())
     prefix = help_format([:section, :normal], texts)
-    item_help = help_format([:switch], ["[(-h | --help)]"])
-    item_all = help_format([:switch], ["[(-a | --all)]"])
+    item_help = help_format([:switch], ["[-h | --help]"])
+    item_all = help_format([:switch], ["[-a | --all]"])
     item_app = help_format([:arg], ["<app_dir>"])
     item_where = help_format([:section], ["where:"])
 

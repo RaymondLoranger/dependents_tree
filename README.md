@@ -11,7 +11,7 @@ Each project's root directory must match its underlying app name.
 For instance, directory `dependents_tree` for app `:dependents_tree`.
 Does not support umbrella projects.
 
-The dependencies (deps) of an app are specified in the `mix.exs` file.
+The dependencies (deps) of an app are specified in the `mix.exs` file.  
 The _dependents_ (or _dependants_) of an app are those apps using it as a
 dependency.
 

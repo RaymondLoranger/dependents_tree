@@ -1,6 +1,8 @@
 defmodule Dependents.Tree.CLI do
   @moduledoc """
   Parses the command line and prints a `Dependents.Tree` table.
+
+  ##### Reference https://dev.to/paulasantamaria/command-line-interfaces-structure-syntax-2533
   """
 
   use PersistConfig
@@ -15,8 +17,9 @@ defmodule Dependents.Tree.CLI do
   @doc """
   Parses the command line and prints a `Dependents.Tree` table.
 
-  The dependencies of an app are specified in the `mix.exs` file.\s\s
-  The _dependents_ of an app are those apps using it as a dependency.
+  The dependencies (deps) of an app are specified in the `mix.exs` file.\s\s
+  The _dependents_ (or _dependants_) of an app are those apps using it as a
+  dependency.
 
   `argv` can be "-h" or "--help", which prints info on the command's usage and
   syntax. Otherwise it is an apps's directory, to list all direct and indirect
@@ -50,7 +53,8 @@ defmodule Dependents.Tree.CLI do
   defp maybe_write_table(dir) do
     app =
       dir
-      # In case of any trailing separator(s) for example...
+      # In case of any trailing separator(s)...
+      # E.g. "..///" -> ".." -> "~/Documents/ex_dev/projects" -> "projects"
       |> Path.basename()
       |> Path.expand()
       |> Path.basename()

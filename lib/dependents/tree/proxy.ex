@@ -29,9 +29,8 @@ defmodule Dependents.Tree.Proxy do
     |> Enum.map(&Task.async(DotGraph, :to_tree, [&1, dirs]))
     |> Enum.map(&Task.await/1)
     |> Enum.reduce(%{}, fn tree, acc_tree ->
-      Map.merge(acc_tree, tree, fn
-        _app, deps, [dep] -> [dep | deps]
-      end)
+      # For a given `app`, acculmulate the list of its dependents...
+      Map.merge(acc_tree, tree, fn _app, deps, [dep] -> [dep | deps] end)
     end)
     # Number of dependencies will be first element...
     |> Map.new(fn {app, deps} -> {app, Enum.sort(deps)} end)
@@ -44,7 +43,7 @@ defmodule Dependents.Tree.Proxy do
 
       iex> alias Dependents.Tree.Proxy
       iex> tree = %{
-      ...>   io_ansi_table: [3, :noaa_observations, :github_issues],
+      ...>   io_ansi_table: [3, :github_issues, :noaa_observations],
       ...>   map_sorter: [4, :io_ansi_table]
       ...> }
       iex> ranks = %{io_ansi_table: 27, map_sorter: 25}
@@ -52,8 +51,8 @@ defmodule Dependents.Tree.Proxy do
       iex> [
       ...>   %{
       ...>     app: :io_ansi_table, chunk: 1,
-      ...>     dependent_1: :noaa_observations,
-      ...>     dependent_2: :github_issues,
+      ...>     dependent_1: :github_issues,
+      ...>     dependent_2: :noaa_observations,
       ...>     dependent_3: nil,
       ...>     dependent_4: nil,
       ...>     dcys: 3, deps: 2, hex: "Y", rank: 27, ver: ver_27
