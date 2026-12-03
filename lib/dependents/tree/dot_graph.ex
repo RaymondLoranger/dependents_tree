@@ -1,6 +1,6 @@
 defmodule Dependents.Tree.DotGraph do
   @moduledoc """
-  Converts a DOT dependency graph into a `Dependents.Tree`.
+  Converts a DOT dependency graph into a dependents tree.
   """
 
   alias Dependents.Tree
@@ -55,9 +55,6 @@ defmodule Dependents.Tree.DotGraph do
   end
 
   def deps_tree(app_dir) when is_binary(app_dir) do
-    # Ensure the Mix app is started before calling its functions.
-    Mix.start()
-
     # Unique atom avoids module redefinition warnings across projects...
     app_module = :"Project_#{:erlang.phash2(app_dir)}"
 
@@ -69,7 +66,7 @@ defmodule Dependents.Tree.DotGraph do
   end
 
   @doc ~S"""
-  Returns the `Dependents.Tree` of the given `local_app_dir_entry` and
+  Returns the dependents tree of the given `local_app_dir_entry` and
   `local_apps`.
 
   A DOT graph line maps an app to a dependency. For example:
@@ -85,7 +82,7 @@ defmodule Dependents.Tree.DotGraph do
   }
   ```
 
-  Converted into a `Dependents.Tree`, the above 6 lines become:
+  Converted into a dependents tree, the above 6 lines become:
 
   ```
   %{

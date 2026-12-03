@@ -1,6 +1,6 @@
 defmodule Dependents.Tree do
   @moduledoc """
-  Converts the `Dependents.Tree` of one or all apps into a list of table maps.
+  Converts the dependents tree of one or all apps into a list of table maps.
 
   The dependencies (deps) of an app are specified in the `mix.exs` file.\s\s
   The _dependents_ (or _dependants_) of an app are those apps using it as a
@@ -43,10 +43,10 @@ defmodule Dependents.Tree do
         }
 
   @doc """
-  Converts the `Dependents.Tree` of one or all apps into a list of table maps.
+  Converts the dependents tree of one or all apps into a list of table maps.
   """
-  @spec to_maps(:* | app) :: [table_map]
-  def to_maps(:*) do
+  @spec to_maps(:all | app) :: [table_map]
+  def to_maps(:all) do
     tree = new()
     digraph = Digraph.from_tree(tree)
     ranks = Digraph.ranks(digraph)
@@ -74,19 +74,19 @@ defmodule Dependents.Tree do
   def projects_dir, do: get_env(:projects_dir)
 
   @doc """
-  Returns a map assigning a project root directory to an application name.
+  Returns a map pairing an application name (string) to its project root.
   """
   @spec local_app_dirs :: %{String.t() => Path.t()}
   def local_app_dirs, do: get_env(:local_app_dirs)
 
   @doc """
-  Returns a list of all local application names (as strings).
+  Returns a list of all local application names (strings).
   """
   @spec local_apps :: [String.t()]
   def local_apps, do: get_env(:local_apps)
 
   @doc """
-  Returns a map assigning an application name to a project root directory.
+  Returns a map pairing a project root to its application name (string).
   """
   @spec local_dir_apps :: %{Path.t() => String.t()}
   def local_dir_apps, do: get_env(:local_dir_apps)

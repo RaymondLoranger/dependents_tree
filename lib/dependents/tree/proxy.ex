@@ -1,14 +1,14 @@
 defmodule Dependents.Tree.Proxy do
   @moduledoc """
-  Creates a `Dependents.Tree` of all local apps.
-  Also converts a `Dependents.Tree` into table maps.
+  Creates a dependents tree of all local apps.
+  Also converts a dependents tree into table maps.
   """
 
   alias Dependents.Tree.DotGraph
   alias Dependents.Tree
 
   @doc """
-  Creates a `Dependents.Tree` of all local apps.
+  Creates a dependents tree of all local apps.
 
   ## Examples
 
@@ -47,7 +47,7 @@ defmodule Dependents.Tree.Proxy do
   end
 
   @doc """
-  Converts a `Dependents.Tree` into table maps.
+  Converts a dependents tree into table maps.
 
   ## Examples
 

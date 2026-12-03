@@ -1,6 +1,6 @@
 defmodule Dependents.Tree.Digraph do
   @moduledoc """
-  Converts a `Dependents.Tree` into a digraph.
+  Converts a dependents tree into a digraph.
   Also maps each app vertex to its topological rank.
 
   In a diagram of a graph, a vertex is usually represented by a circle with a
@@ -17,7 +17,7 @@ defmodule Dependents.Tree.Digraph do
   @type t :: :digraph.graph()
 
   @doc """
-  Converts a `Dependents.Tree` into a digraph.
+  Converts a dependents tree into a digraph.
   """
   @spec from_tree(Tree.t()) :: t
   def from_tree(tree) do

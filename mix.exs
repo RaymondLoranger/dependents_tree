@@ -11,10 +11,9 @@ defmodule Dependents.Tree.MixProject do
       source_url: source_url(),
       description: description(),
       package: package(),
-      escript: escript(),
       deps: deps(),
-      # See Dependents.Tree.CLI.main/1...
-      dialyzer: [plt_add_apps: [:io_ansi_table, :mix, :ex_unit]]
+      # See Dependents.Tree.write_table/1...
+      dialyzer: [plt_add_apps: [:io_ansi_table, :mix]]
     ]
   end
 
@@ -42,7 +41,7 @@ defmodule Dependents.Tree.MixProject do
     [
       # Only using the `IO.ANSI.Table.write/2` function.
       included_applications: [:io_ansi_table],
-      extra_applications: [:logger, :mix]
+      extra_applications: [:logger]
     ]
   end
 
@@ -54,14 +53,6 @@ defmodule Dependents.Tree.MixProject do
       {:io_ansi_plus, "~> 0.1"},
       {:io_ansi_table, "~> 1.0"},
       {:persist_config, "~> 0.4", runtime: false}
-    ]
-  end
-
-  defp escript do
-    [
-      main_module: Dependents.Tree.CLI,
-      # `:deps` would collide with folder `deps`.
-      name: :deps_tree
     ]
   end
 end
