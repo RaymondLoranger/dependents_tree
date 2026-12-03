@@ -4,7 +4,6 @@ Writes a list of local apps to `:stdio` after ordering them topologically.
 
 These local apps should be under some _projects directory_
 and environment variable `PROJEX_DIR` should be set to it.
-
 Does not support umbrella projects.
 
 The dependencies (deps) of an app are specified in the `mix.exs` file.
