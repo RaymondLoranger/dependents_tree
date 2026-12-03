@@ -9,6 +9,8 @@ defmodule Dependents.Tree do
 
   use PersistConfig
 
+  @table_spec get_env(:table_spec)
+
   alias __MODULE__.{Digraph, Proxy}
 
   @typedoc "Local app"
@@ -88,4 +90,9 @@ defmodule Dependents.Tree do
   """
   @spec local_dir_apps :: %{Path.t() => String.t()}
   def local_dir_apps, do: get_env(:local_dir_apps)
+
+  @doc """
+  Returns the configured table spec for testing convenience.
+  """
+  def table_spec, do: @table_spec
 end
