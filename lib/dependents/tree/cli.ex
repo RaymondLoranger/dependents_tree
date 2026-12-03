@@ -25,7 +25,7 @@ defmodule Dependents.Tree.CLI do
   syntax. Otherwise it is an apps's directory, to list all direct and indirect
   _dependents_ of that app.
 
-  To list dependents of all apps, specify switch `--all`.
+  To list the dependents of all apps, specify switch `--all`.
 
   ## Parameters
 
@@ -34,7 +34,7 @@ defmodule Dependents.Tree.CLI do
   ## Switches
 
     - `-h` or `--help` - for help
-    - `-a` or `--all`  - to list dependents of all apps
+    - `-a` or `--all`  - to list the dependents of all apps
   """
   @spec main(OptionParser.argv()) :: :ok
   def main(argv) do
@@ -50,30 +50,16 @@ defmodule Dependents.Tree.CLI do
   ## Private functions
 
   @spec maybe_write_table(Path.t()) :: :ok
-  defp maybe_write_table(dir) do
-    app =
-      dir
-      # In case of any trailing separator(s)...
-      # E.g. "..///" -> ".." -> "~/Documents/ex_dev/projects" -> "projects"
-      |> Path.basename()
-      |> Path.expand()
-      |> Path.basename()
-      |> String.to_atom()
+  defp maybe_write_table(dir) when is_binary(dir) do
+    abs_dir = Path.expand(dir)
 
-    maybe_write_table(app, project?(app))
-  end
+    case Tree.local_dir_apps()[abs_dir] do
+      app when is_binary(app) ->
+        app = String.to_atom(app)
+        Table.write(@table_spec, Tree.to_maps(app))
 
-  @spec maybe_write_table(Tree.app(), boolean) :: :ok
-  defp maybe_write_table(app, _project? = true) do
-    Table.write(@table_spec, Tree.to_maps(app))
-  end
-
-  defp maybe_write_table(_app, false) do
-    Help.show_help()
-  end
-
-  @spec project?(Tree.app()) :: boolean
-  defp project?(app) do
-    File.exists?("#{Tree.projects_dir()}/#{app}/mix.exs")
+      nil ->
+        IO.puts("#{inspect(abs_dir)} not a project root.")
+    end
   end
 end

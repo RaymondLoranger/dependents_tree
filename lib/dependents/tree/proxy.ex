@@ -21,18 +21,28 @@ defmodule Dependents.Tree.Proxy do
   """
   @spec new :: Tree.t()
   def new do
-    paths = Path.wildcard("#{Tree.projects_dir()}/*/deps_tree.dot")
-    dirs = Enum.map(paths, &DotGraph.dir/1)
+    # When passed `true`, prevents the following potential warning:
+    # redefining module <...>.MixProject (current version defined in memory)
+    ign_conflict = &Code.put_compiler_option(:ignore_module_conflict, &1)
 
-    Enum.zip(paths, dirs)
-    |> Enum.reject(fn {_path, dir} -> is_nil(dir) end)
-    |> Enum.map(&Task.async(DotGraph, :to_tree, [&1, dirs]))
-    |> Enum.map(&Task.await/1)
+    local_app_dirs = Tree.local_app_dirs()
+    local_apps = Tree.local_apps()
+
+    local_app_dirs
+    |> tap(fn _ -> ign_conflict.(true) end)
+    |> Enum.map(&DotGraph.to_tree(&1, local_apps))
+
+    # Cannot run `DotGraph.to_tree/2` in parallel as it causes many errors:
+    # cannot define module <...>.MixProject as it is currently being defined
+    # |> Enum.map(&Task.async(DotGraph, :to_tree, [&1, local_apps]))
+    # |> Enum.map(&Task.await/1)
+
+    |> tap(fn _ -> ign_conflict.(false) end)
     |> Enum.reduce(%{}, fn tree, acc_tree ->
-      # For a given `app`, acculmulate the list of its dependents...
+      # For a given `app`, accumulate the list of its dependents...
       Map.merge(acc_tree, tree, fn _app, deps, [dep] -> [dep | deps] end)
     end)
-    # Number of dependencies will be first element...
+    # Sorting places the dependency count as the first element...
     |> Map.new(fn {app, deps} -> {app, Enum.sort(deps)} end)
   end
 
@@ -46,71 +56,82 @@ defmodule Dependents.Tree.Proxy do
       ...>   io_ansi_table: [3, :github_issues, :noaa_observations],
       ...>   map_sorter: [4, :io_ansi_table]
       ...> }
-      iex> ranks = %{io_ansi_table: 27, map_sorter: 25}
-      iex> maps = Proxy.to_maps(tree, ranks)
+      iex> ranks = %{io_ansi_table: 123, map_sorter: 321}
+      iex> maps = Proxy.to_maps(tree, ranks) |> Enum.sort_by(& &1.app)
       iex> [
       ...>   %{
-      ...>     app: :io_ansi_table, chunk: 1,
+      ...>     chunk: 1,
+      ...>     hex: "Y",
+      ...>     deps: 2,
+      ...>     app: :io_ansi_table,
+      ...>     ver: ver_io_ansi_table,
+      ...>     dcys: 3,
       ...>     dependent_1: :github_issues,
       ...>     dependent_2: :noaa_observations,
       ...>     dependent_3: nil,
       ...>     dependent_4: nil,
-      ...>     dcys: 3, deps: 2, hex: "Y", rank: 27, ver: ver_27
+      ...>     rank: 123
       ...>   },
       ...>   %{
-      ...>     app: :map_sorter, chunk: 1,
+      ...>     chunk: 1,
+      ...>     hex: "Y",
+      ...>     deps: 1,
+      ...>     app: :map_sorter,
+      ...>     ver: ver_map_sorter,
+      ...>     dcys: 4,
       ...>     dependent_1: :io_ansi_table,
       ...>     dependent_2: nil,
       ...>     dependent_3: nil,
       ...>     dependent_4: nil,
-      ...>     dcys: 4, deps: 1, hex: "Y", rank: 25, ver: ver_25
+      ...>     rank: 321
       ...>   }
       ...> ] = maps
-      iex> is_binary(ver_27) and is_binary(ver_25)
+      iex> is_binary(ver_io_ansi_table) and is_binary(ver_map_sorter)
       true
   """
   @spec to_maps(Tree.t(), Tree.ranks()) :: [Tree.table_map()]
   def to_maps(tree, ranks) do
-    for {app, [dcys | deps]} <- tree do
-      chunk_deps(deps)
-      |> Enum.with_index(1)
-      # TODO: Enum.flat_map???
-      |> Enum.map(fn {[dep1, dep2, dep3, dep4], index} ->
-        _table_map = %{
-          rank: ranks[app],
-          chunk: index,
-          ver: ver(app) |> zap_dup(index),
-          hex: hex?(app) |> zap_dup(index),
-          dcys: zap_dup(dcys, index),
-          deps: length(deps) |> zap_dup(index),
-          app: zap_dup(app, index),
-          dependent_1: dep1,
-          dependent_2: dep2,
-          dependent_3: dep3,
-          dependent_4: dep4
-        }
-      end)
+    for {app, [dcys | deps]} <- tree,
+        indexed_chunks = chunk_deps(deps) |> Enum.with_index(1),
+        {[dep1, dep2, dep3, dep4], index} <- indexed_chunks do
+      local_app_dir = Tree.local_app_dirs()[Atom.to_string(app)]
+      mix_text = mix_text(local_app_dir)
+
+      _table_map = %{
+        rank: ranks[app],
+        chunk: index,
+        ver: ver(mix_text) |> zap_dup(index),
+        hex: hex?(mix_text) |> zap_dup(index),
+        dcys: zap_dup(dcys, index),
+        deps: length(deps) |> zap_dup(index),
+        app: zap_dup(app, index),
+        dependent_1: dep1,
+        dependent_2: dep2,
+        dependent_3: dep3,
+        dependent_4: dep4
+      }
     end
-    |> List.flatten()
   end
 
   ## Private functions
 
-  @spec ver(Tree.app()) :: String.t()
-  defp ver(app) do
-    [_full, major, minor, patch] =
-      Regex.run(~r|version: "(\d+)\.(\d+)\.(\d+)"|, mix_text(app))
-
-    "#{major}.#{minor}.#{patch}"
+  @spec ver(String.t()) :: String.t() | nil
+  defp ver(text) do
+    case Regex.run(~r|version: "(\d+)\.(\d+)\.(\d+)"|, text) do
+      [_, major, minor, patch] -> "#{major}.#{minor}.#{patch}"
+      nil -> :unknown
+    end
   end
 
-  @spec hex?(Tree.app()) :: boolean
-  defp hex?(app) do
-    !!Regex.run(~r|package: \w+|, mix_text(app))
+  @spec hex?(String.t()) :: boolean
+  defp hex?(text) do
+    !!Regex.run(~r|package: \w+|, text)
   end
 
-  @spec mix_text(Tree.app()) :: String.t()
-  defp mix_text(app), do: File.read!("#{Tree.projects_dir()}/#{app}/mix.exs")
+  @spec mix_text(Path.t()) :: String.t()
+  def mix_text(abs_project_dir) do
+    Path.join(abs_project_dir, "mix.exs") |> File.read!()
+  end
 
   @spec chunk_deps([Tree.dep()]) :: [[Tree.dep() | nil]]
   defp chunk_deps([]), do: [[nil, nil, nil, nil]]

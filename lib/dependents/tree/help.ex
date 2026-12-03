@@ -13,8 +13,8 @@ defmodule Dependents.Tree.Help do
   @doc """
   Prints info on the escript command's usage and syntax.
   """
-  @spec show_help() :: :ok
-  def show_help() do
+  @spec show_help :: :ok
+  def show_help do
     # Examples of usage:
     #   deps_tree --help
     #   deps_tree file_only_logger

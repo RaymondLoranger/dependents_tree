@@ -1,12 +1,12 @@
 defmodule Dependents.Tree.ProxyTest do
   use ExUnit.Case, async: true
 
-  alias Dependents.Tree
   alias Dependents.Tree.Proxy
+  alias Dependents.Tree
 
-  doctest Proxy, except: [new: 0]
+  doctest Proxy, except: [new: 0, to_maps: 2]
 
-  if Tree.projects_dir() =~ "ex_dev/projects" do
-    doctest Proxy, only: [new: 0]
+  if Tree.projects_dir() =~ "Ray/Documents/ex_dev/projects" do
+    doctest Proxy, only: [new: 0, to_maps: 2]
   end
 end

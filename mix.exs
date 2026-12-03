@@ -14,7 +14,7 @@ defmodule Dependents.Tree.MixProject do
       escript: escript(),
       deps: deps(),
       # See Dependents.Tree.CLI.main/1...
-      dialyzer: [plt_add_apps: [:io_ansi_table]]
+      dialyzer: [plt_add_apps: [:io_ansi_table, :mix, :ex_unit]]
     ]
   end
 
@@ -42,7 +42,7 @@ defmodule Dependents.Tree.MixProject do
     [
       # Only using the `IO.ANSI.Table.write/2` function.
       included_applications: [:io_ansi_table],
-      extra_applications: [:logger]
+      extra_applications: [:logger, :mix]
     ]
   end
 

@@ -27,10 +27,9 @@ options = [
   bell: false,
   count: 999,
   header_fixes: %{~r/^hex$/i => "Hex?"},
-  sort_specs: [:rank, :chunk, :app],
+  sort_specs: [:rank, :chunk],
   margins: [top: 0, bottom: 0, left: 0],
   style: :plain
 ]
 
-config :dependents_tree,
-  table_spec: Spec.new(headers, options) |> Spec.expand()
+config :dependents_tree, table_spec: Spec.new(headers, options) |> Spec.expand()

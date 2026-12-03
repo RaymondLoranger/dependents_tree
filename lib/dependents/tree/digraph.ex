@@ -1,5 +1,8 @@
 defmodule Dependents.Tree.Digraph do
   @moduledoc """
+  Converts a `Dependents.Tree` into a digraph.
+  Also maps each app vertex to its topological rank.
+
   In a diagram of a graph, a vertex is usually represented by a circle with a
   label, and an edge is represented by an arrow extending from one vertex to
   another.
@@ -36,7 +39,7 @@ defmodule Dependents.Tree.Digraph do
   end
 
   @doc """
-  Assigns each app (vertex) to its topological rank in `digraph`.
+  Maps each app vertex to its topological rank in `digraph`.
   """
   @spec ranks(t) :: Tree.ranks()
   def ranks(digraph) do
@@ -46,7 +49,8 @@ defmodule Dependents.Tree.Digraph do
   end
 
   @doc """
-  Returns a recursive list of the out-neighbors of `app`.
+  Recursively retrieves all out-neighbors reachable from `app` (directly and
+  indirectly).
 
   If an edge is emanating from v and incident on w, then w is said to be an
   out-neighbor of v, and v is said to be an in-neighbor of w.

@@ -1,7 +1,13 @@
 defmodule Dependents.Tree.DotGraphTest do
-  use ExUnit.Case, async: true
+  # `async: true` would cause the `to_tree/2` doctest to fail.
+  use ExUnit.Case, async: false
 
   alias Dependents.Tree.DotGraph
+  alias Dependents.Tree
 
-  doctest DotGraph
+  doctest DotGraph, except: [to_tree: 2]
+
+  if Tree.projects_dir() =~ "Ray/Documents/ex_dev/projects" do
+    doctest DotGraph, only: [to_tree: 2]
+  end
 end
