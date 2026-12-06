@@ -16,30 +16,30 @@ defmodule Dependents.Tree do
   @typedoc "Local app"
   @type app :: String.t()
   @typedoc "Number of local dependencies"
-  @type dcys :: non_neg_integer
+  @type dependency_count :: non_neg_integer
   @typedoc "Local dependent"
-  @type dep :: String.t()
+  @type dependent :: String.t()
   @typedoc "Number of local dependents"
-  @type deps :: non_neg_integer
-  @typedoc "Topological rank"
-  @type rank :: pos_integer
-  @typedoc "Ranks of topologically ordered apps"
-  @type ranks :: %{app => rank}
-  @typedoc "Tree mapping local apps to local dependents"
-  @type t :: %{app => [dcys | dep]}
-  @typedoc "Table map for printing"
+  @type dependent_count :: non_neg_integer
+  @typedoc "Topological order"
+  @type order :: pos_integer
+  @typedoc "Map pairing an app to its topological order"
+  @type app_orders :: %{app => order}
+  @typedoc "Map pairing local apps to local dependents"
+  @type t :: %{app => [dependency_count | dependent]}
+  @typedoc "Table map for printing a dependents tree"
   @type table_map :: %{
-          rank: rank,
+          order: order,
           chunk: pos_integer,
-          ver: String.t() | nil,
+          version: String.t() | nil,
           hex: String.t() | nil,
           app: app | nil,
-          dcys: dcys | nil,
-          deps: deps | nil,
-          dependent_1: dep | nil,
-          dependent_2: dep | nil,
-          dependent_3: dep | nil,
-          dependent_4: dep | nil
+          dependencies: dependency_count | nil,
+          dependents: dependent_count | nil,
+          dependent_1: dependent | nil,
+          dependent_2: dependent | nil,
+          dependent_3: dependent | nil,
+          dependent_4: dependent | nil
         }
 
   @doc """
@@ -49,14 +49,14 @@ defmodule Dependents.Tree do
   def to_maps(:all) do
     tree = new()
     digraph = Digraph.from_tree(tree)
-    ranks = Digraph.ranks(digraph)
+    ranks = Digraph.app_orders(digraph)
     to_maps(tree, ranks)
   end
 
   def to_maps(app) when is_binary(app) do
     tree = new()
     digraph = Digraph.from_tree(tree)
-    ranks = Digraph.ranks(digraph)
+    ranks = Digraph.app_orders(digraph)
     deps = Digraph.dependents(digraph, app)
     Map.take(tree, [app | deps]) |> to_maps(ranks)
   end
@@ -64,8 +64,8 @@ defmodule Dependents.Tree do
   @spec new :: t
   defdelegate new, to: Proxy
 
-  @spec to_maps(t, ranks) :: [table_map]
-  defdelegate to_maps(tree, ranks), to: Proxy
+  @spec to_maps(t, app_orders) :: [table_map]
+  defdelegate to_maps(tree, app_orders), to: Proxy
 
   @doc """
   Returns the _projects directory_ as set by environment variable `PROJEX_DIR`.

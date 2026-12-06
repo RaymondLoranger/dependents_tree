@@ -3,13 +3,13 @@ import Config
 alias IO.ANSI.Table.Spec
 
 headers = [
-  :rank,
+  :order,
   :chunk,
-  :ver,
+  :version,
   :hex,
   :app,
-  :dcys,
-  :deps,
+  :dependencies,
+  :dependents,
   :dependent_1,
   :dependent_2,
   :dependent_3,
@@ -18,16 +18,16 @@ headers = [
 
 options = [
   align_specs: [
-    right: :rank,
+    right: :order,
     center: :chunk,
     center: :hex,
-    right: :dcys,
-    right: :deps
+    right: :dependencies,
+    right: :dependents
   ],
   bell: false,
   count: 999,
-  header_fixes: %{~r/^hex$/i => "Hex?", ~r/^app$/i => "Application"},
-  sort_specs: [:rank, :chunk],
+  header_fixes: %{"Hex" => "Hex?", "App" => "Application"},
+  sort_specs: [:order, :chunk],
   margins: [top: 0, bottom: 0, left: 0],
   style: :plain
 ]
