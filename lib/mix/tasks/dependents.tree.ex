@@ -1,6 +1,42 @@
 defmodule Mix.Tasks.Dependents.Tree do
   @moduledoc """
   Prints a dependents tree across local Elixir projects.
+
+      $ dt [--all | <path>]
+
+  ## Command line options
+
+    * `--all` - will print the dependents of _all_ local Elixir projects.
+
+
+    * a project root - will print only the dependents (direct and _indirect_)
+      of that project. The default is the current working directory, which is
+      assumed to be a project root.
+
+
+    * an absolute or relative path - will print only the dependents of the
+      project at that path.
+
+  ## Examples
+
+  Print the dependents tree of all local Elixir projects:
+
+      $ dt --all
+
+  Print the dependents tree of project `map_sorter`:
+
+      $ dt map_sorter
+
+  Print the dependents tree of the current project:
+
+      $ dt
+      $ dt .
+
+  Print the dependents tree of the project at the given path:
+
+      $ dt ../log_reset
+      $ dt ~/Documents/ex_dev/projects/log_reset
+
   """
 
   use Mix.Task
@@ -31,9 +67,9 @@ defmodule Mix.Tasks.Dependents.Tree do
   def run([path]) do
     case Path.type(path) == :relative and Path.basename(path) == path do
       # A simple basename like "map_sorter" but not "." or "..".
-      true -> Tree.projects_dir() |> Path.join(path) |> dbg()
+      true -> Tree.projects_dir() |> Path.join(path)
       # Like "../log_reset", "~/<...>" or an absolute directory.
-      _else -> Path.expand(path, System.get_env("user_dir")) |> dbg()
+      _else -> Path.expand(path, System.get_env("user_dir"))
     end
     |> maybe_write_table()
   end

@@ -32,10 +32,25 @@ in your system's PATH:
 
 ```
 @echo off
+@rem "setlocal" to scope environment variable to this single run.
+setlocal
+set "user_dir=%CD%"
 set "dt_dir=%PROJEX_DIR%\dependents_tree"
-pushd %dt_dir%
+pushd "%dt_dir%"
 mix dependents.tree %*
 popd
+endlocal
+```
+
+Or on Unix/macOS, create the following `dt` file:
+
+```
+#!/usr/bin/env bash
+(
+  export user_dir="$PWD"
+  cd "$PROJEX_DIR/dependents_tree" || exit 1
+  mix dependents.tree "$@"
+)
 ```
 
 You can now run the application from any folder like so:
