@@ -15,11 +15,11 @@ defmodule Dependents.Tree.Proxy do
       iex> alias Dependents.Tree.Proxy
       iex> tree = Proxy.new()
       iex> %{
-      ...>   log_reset: [dependencies1 | dependents1],
-      ...>   io_ansi_table: [dependencies2 | dependents2]
+      ...>   "log_reset" => [dependencies1 | dependents1],
+      ...>   "io_ansi_table" => [dependencies2 | dependents2]
       ...> } = tree
-      iex> Enum.all?(dependents1, &is_atom/1) and
-      ...>   Enum.all?(dependents2, &is_atom/1) and
+      iex> Enum.all?(dependents1, &is_binary/1) and
+      ...>   Enum.all?(dependents2, &is_binary/1) and
       ...>   is_integer(dependencies1) and is_integer(dependencies2)
       true
   """
@@ -57,21 +57,21 @@ defmodule Dependents.Tree.Proxy do
 
       iex> alias Dependents.Tree.Proxy
       iex> tree = %{
-      ...>   io_ansi_table: [3, :github_issues, :noaa_observations],
-      ...>   map_sorter: [4, :io_ansi_table]
+      ...>   "io_ansi_table" => [3, "github_issues", "noaa_observations"],
+      ...>   "map_sorter" => [4, "io_ansi_table"]
       ...> }
-      iex> app_ranks = %{io_ansi_table: 123, map_sorter: 321}
+      iex> app_ranks = %{"io_ansi_table" => 123, "map_sorter" => 321}
       iex> table_maps = Proxy.to_maps(tree, app_ranks)
       iex> [
       ...>   %{
       ...>     chunk: 1,
       ...>     hex: "Y",
       ...>     deps: 2,
-      ...>     app: :io_ansi_table,
+      ...>     app: "io_ansi_table",
       ...>     ver: ver_io_ansi_table,
       ...>     dcys: 3,
-      ...>     dependent_1: :github_issues,
-      ...>     dependent_2: :noaa_observations,
+      ...>     dependent_1: "github_issues",
+      ...>     dependent_2: "noaa_observations",
       ...>     dependent_3: nil,
       ...>     dependent_4: nil,
       ...>     rank: 123
@@ -80,10 +80,10 @@ defmodule Dependents.Tree.Proxy do
       ...>     chunk: 1,
       ...>     hex: "Y",
       ...>     deps: 1,
-      ...>     app: :map_sorter,
+      ...>     app: "map_sorter",
       ...>     ver: ver_map_sorter,
       ...>     dcys: 4,
-      ...>     dependent_1: :io_ansi_table,
+      ...>     dependent_1: "io_ansi_table",
       ...>     dependent_2: nil,
       ...>     dependent_3: nil,
       ...>     dependent_4: nil,
@@ -98,7 +98,7 @@ defmodule Dependents.Tree.Proxy do
     for {app, [dcys | deps]} <- tree,
         indexed_chunks = chunk_deps(deps) |> Enum.with_index(1),
         {[dep1, dep2, dep3, dep4], index} <- indexed_chunks do
-      local_app_dir = Tree.local_app_dirs()[Atom.to_string(app)]
+      local_app_dir = Tree.local_app_dirs()[app]
       mix_text = mix_text(local_app_dir)
 
       _table_map = %{

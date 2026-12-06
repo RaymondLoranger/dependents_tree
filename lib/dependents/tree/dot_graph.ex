@@ -87,10 +87,10 @@ defmodule Dependents.Tree.DotGraph do
   ```
   %{
     # Number of local dependencies...
-    noaa_observations: [3],
-    log_reset: [:noaa_observations],
-    io_ansi_table: [:noaa_observations],
-    persist_config: [:noaa_observations]
+    "noaa_observations" => [3],
+    "log_reset" => ["noaa_observations"],
+    "io_ansi_table" => ["noaa_observations"],
+    "persist_config" => ["noaa_observations"]
   }
   ```
 
@@ -102,10 +102,10 @@ defmodule Dependents.Tree.DotGraph do
       iex> apps = ["io_ansi_table", "log_reset", "persist_config", app]
       iex> DotGraph.to_tree({app, dir}, apps)
       %{
-        noaa_observations: [3],
-        log_reset: [:noaa_observations],
-        io_ansi_table: [:noaa_observations],
-        persist_config: [:noaa_observations]
+        "noaa_observations" => [3],
+        "log_reset" => ["noaa_observations"],
+        "io_ansi_table" => ["noaa_observations"],
+        "persist_config" => ["noaa_observations"]
       }
   """
   @spec to_tree({String.t(), Path.t()}, [String.t()]) :: Tree.t()
@@ -121,14 +121,14 @@ defmodule Dependents.Tree.DotGraph do
              true <- app == local_app,
              # Must be a local dep.
              true <- dep in local_apps do
-          {String.to_atom(dep), [String.to_atom(app)]}
+          {dep, [app]}
         else
           # Will become a single map entry (key-value pair).
-          _non_matched -> {String.to_atom(local_app), nil}
+          _non_matched -> {local_app, nil}
         end
       end
 
     # Replace `nil` with [number of local dependencies for `local_app`]...
-    Map.put(tree, String.to_atom(local_app), [map_size(tree) - 1])
+    Map.put(tree, local_app, [map_size(tree) - 1])
   end
 end

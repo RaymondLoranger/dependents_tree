@@ -14,11 +14,11 @@ defmodule Dependents.Tree do
   alias __MODULE__.{Digraph, Proxy}
 
   @typedoc "Local app"
-  @type app :: Application.app()
+  @type app :: String.t()
   @typedoc "Number of local dependencies"
   @type dcys :: non_neg_integer
   @typedoc "Local dependent"
-  @type dep :: Application.app()
+  @type dep :: String.t()
   @typedoc "Number of local dependents"
   @type deps :: non_neg_integer
   @typedoc "Topological rank"
@@ -53,7 +53,7 @@ defmodule Dependents.Tree do
     to_maps(tree, ranks)
   end
 
-  def to_maps(app) when is_atom(app) do
+  def to_maps(app) when is_binary(app) do
     tree = new()
     digraph = Digraph.from_tree(tree)
     ranks = Digraph.ranks(digraph)
