@@ -1,7 +1,9 @@
 defmodule Dependents.Tree.Digraph do
   @moduledoc """
-  Converts a dependents tree into a digraph.
-  Also maps each app vertex to its topological rank.
+  This module converts a dependents tree into a directed digraph.
+  It also maps each application vertex to its topological rank.
+  Finally, it recursively retrieves all direct and indirect out-neighbors
+  reachable from an application.
 
   In a diagram of a graph, a vertex is usually represented by a circle with a
   label, and an edge is represented by an arrow extending from one vertex to
@@ -17,7 +19,7 @@ defmodule Dependents.Tree.Digraph do
   @type t :: :digraph.graph()
 
   @doc """
-  Converts a dependents tree into a digraph.
+  Converts a dependents tree into a directed digraph.
   """
   @spec from_tree(Tree.t()) :: t
   def from_tree(tree) do
@@ -28,11 +30,9 @@ defmodule Dependents.Tree.Digraph do
       :digraph.add_vertex(digraph, app)
     end
 
-    for {app, [_dcys | deps]} <- tree, deps != [] do
-      for dep <- deps do
-        # The edge is emanating from `app` and incident on `dep`.
-        :digraph.add_edge(digraph, app, dep)
-      end
+    for {app, [_dcys | deps]} <- tree, deps != [], dep <- deps do
+      # The edge is emanating from `app` and incident on `dep`.
+      :digraph.add_edge(digraph, app, dep)
     end
 
     digraph
@@ -67,6 +67,7 @@ defmodule Dependents.Tree.Digraph do
 
   defp dependents(digraph, [app | apps], deps) do
     neighbors = :digraph.out_neighbours(digraph, app)
-    dependents(digraph, apps ++ neighbors, deps ++ neighbors)
+    # More efficient than `apps ++ neighbors` and `deps ++ neighbors`.
+    dependents(digraph, neighbors ++ apps, neighbors ++ deps)
   end
 end

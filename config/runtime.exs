@@ -1,6 +1,6 @@
 import Config
 
-defmodule Helper do
+defmodule ProjectFinder do
   @spec local_app(Path.t()) :: String.t() | nil
   def local_app(abs_mix_exs_path) do
     case Regex.run(~r/app: :(\w+)/, File.read!(abs_mix_exs_path)) do
@@ -22,7 +22,7 @@ end
 
 projects_dir = System.get_env("PROJEX_DIR") |> Path.expand()
 abs_mix_exs_paths = Path.wildcard("#{projects_dir}/*/mix.exs")
-app_dir_entries = Enum.map(abs_mix_exs_paths, &Helper.app_dir_entry/1)
+app_dir_entries = Enum.map(abs_mix_exs_paths, &ProjectFinder.app_dir_entry/1)
 local_app_dirs = Map.new(app_dir_entries) |> Map.delete(nil)
 local_apps = Map.keys(local_app_dirs)
 local_dir_apps = Map.new(local_app_dirs, fn {k, v} -> {v, k} end)

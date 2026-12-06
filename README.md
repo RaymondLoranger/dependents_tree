@@ -10,10 +10,10 @@ The dependencies (deps) of an app are specified in the `mix.exs` file.
 The _dependents_ (or _dependants_) of an app are those apps using it as a
 dependency.
 
-Allows to update local interdependent apps in a topological order.
-In other words, if a given app is changed, what other apps become outdated
-(directly or _indirectly_) and in what order should they be updated so that,
-at the end, they are all up-to-date.
+Allows to update interdependent local apps in topological order.
+In other words, when one app changes, this identifies which dependent apps
+become outdated (directly or _indirectly_) and determines the required update
+sequence to bring everything up to date.
 
 ## Installation
 
@@ -27,7 +27,18 @@ mix compile
 mix archive.install
 ```
 
-You can now run the application like so:
+Create the following `dt.bat` (on Windows) and place it in a folder listed
+in your system's PATH:
 
-  - `mix dependents.tree --all` # to print all local apps topologically sorted
-  - `mix dependents.tree log_reset` # to print the dependents of log_reset
+```
+@echo off
+set "dt_dir=%PROJEX_DIR%\dependents_tree"
+pushd %dt_dir%
+mix dependents.tree %*
+popd
+```
+
+You can now run the application from any folder like so:
+
+  - `dt --all` # to print all local apps topologically sorted
+  - `dt log_reset` # to print the dependents of app `log_reset`

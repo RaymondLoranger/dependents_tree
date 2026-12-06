@@ -11,26 +11,29 @@ defmodule Mix.Tasks.Dependents.Tree do
 
   @shortdoc "Prints a dependents tree across local Elixir projects"
   @table_spec get_env(:table_spec)
+  # Evaluates `runtime.exs` without booting the app.
+  @requirements ["app.config"]
 
   @impl Mix.Task
   @spec run([String.t() | Path.t()]) :: :ok
   def run(["--all"]) do
-    # Evaluates `runtime.exs` without booting the app.
-    Mix.Task.run("app.config")
     write_table(:all)
   end
 
   def run([<<first::utf8, _rest::binary>> = path]) when first == ?. do
-    Mix.Task.run("app.config")
-    Path.expand(path) |> maybe_write_table()
+    Path.expand(path, System.get_env("user_dir")) |> maybe_write_table()
+  end
+
+  def run([]) do
+    run(["."])
   end
 
   def run([path]) do
-    Mix.Task.run("app.config")
-
     case Path.type(path) == :relative and Path.basename(path) == path do
-      true -> Tree.projects_dir() |> Path.join(path)
-      _else -> Path.expand(path)
+      # A simple basename like "map_sorter" but not "." or "..".
+      true -> Tree.projects_dir() |> Path.join(path) |> dbg()
+      # Like "../log_reset", "~/<...>" or an absolute directory.
+      _else -> Path.expand(path, System.get_env("user_dir")) |> dbg()
     end
     |> maybe_write_table()
   end

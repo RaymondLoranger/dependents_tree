@@ -14,9 +14,13 @@ defmodule Dependents.Tree.Proxy do
 
       iex> alias Dependents.Tree.Proxy
       iex> tree = Proxy.new()
-      iex> %{log_reset: [n1 | deps1], io_ansi_table: [n2 | deps2]} = tree
-      iex> Enum.all?(deps1, &is_atom/1) and Enum.all?(deps2, &is_atom/1) and
-      ...> is_integer(n1) and is_integer(n2)
+      iex> %{
+      ...>   log_reset: [dependencies1 | dependents1],
+      ...>   io_ansi_table: [dependencies2 | dependents2]
+      ...> } = tree
+      iex> Enum.all?(dependents1, &is_atom/1) and
+      ...>   Enum.all?(dependents2, &is_atom/1) and
+      ...>   is_integer(dependencies1) and is_integer(dependencies2)
       true
   """
   @spec new :: Tree.t()
@@ -56,8 +60,8 @@ defmodule Dependents.Tree.Proxy do
       ...>   io_ansi_table: [3, :github_issues, :noaa_observations],
       ...>   map_sorter: [4, :io_ansi_table]
       ...> }
-      iex> ranks = %{io_ansi_table: 123, map_sorter: 321}
-      iex> maps = Proxy.to_maps(tree, ranks) |> Enum.sort_by(& &1.app)
+      iex> app_ranks = %{io_ansi_table: 123, map_sorter: 321}
+      iex> table_maps = Proxy.to_maps(tree, app_ranks)
       iex> [
       ...>   %{
       ...>     chunk: 1,
@@ -85,7 +89,7 @@ defmodule Dependents.Tree.Proxy do
       ...>     dependent_4: nil,
       ...>     rank: 321
       ...>   }
-      ...> ] = maps
+      ...> ] = table_maps
       iex> is_binary(ver_io_ansi_table) and is_binary(ver_map_sorter)
       true
   """
@@ -115,17 +119,17 @@ defmodule Dependents.Tree.Proxy do
 
   ## Private functions
 
-  @spec ver(String.t()) :: String.t() | nil
+  @spec ver(String.t()) :: String.t()
   defp ver(text) do
     case Regex.run(~r|version: "(\d+)\.(\d+)\.(\d+)"|, text) do
       [_, major, minor, patch] -> "#{major}.#{minor}.#{patch}"
-      nil -> :unknown
+      nil -> "?.?.?"
     end
   end
 
   @spec hex?(String.t()) :: boolean
   defp hex?(text) do
-    !!Regex.run(~r|package: \w+|, text)
+    !!Regex.run(~r/package: /, text)
   end
 
   @spec mix_text(Path.t()) :: String.t()
@@ -137,7 +141,7 @@ defmodule Dependents.Tree.Proxy do
   defp chunk_deps([]), do: [[nil, nil, nil, nil]]
   defp chunk_deps(deps), do: Enum.chunk_every(deps, 4, 4, [nil, nil, nil])
 
-  @spec zap_dup(any, non_neg_integer) :: any | nil
+  @spec zap_dup(any, pos_integer) :: any | nil
   defp zap_dup(true, index) do
     zap_dup("Y", index)
   end

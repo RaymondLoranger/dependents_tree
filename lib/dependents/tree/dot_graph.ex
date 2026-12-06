@@ -37,7 +37,7 @@ defmodule Dependents.Tree.DotGraph do
   end
 
   @doc """
-  Produces a DOT dependency graph for the given `app_dir`.
+  Produces and returns a DOT dependency graph for the given `app_dir`.
 
   ## Examples
 
@@ -69,7 +69,7 @@ defmodule Dependents.Tree.DotGraph do
   Returns the dependents tree of the given `local_app_dir_entry` and
   `local_apps`.
 
-  A DOT graph line maps an app to a dependency. For example:
+  A DOT dependency graph line maps an app to a dependency. For example:
 
   ```
   digraph "dependency tree" {
