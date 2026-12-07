@@ -51,8 +51,8 @@ defmodule Dependents.Tree.Digraph do
   end
 
   @doc """
-  Recursively retrieves all out-neighbors reachable from `app` (directly and
-  indirectly).
+  Recursively retrieves all direct and indirect out-neighbors reachable from
+  `app` in `digraph`.
 
   If an edge is emanating from v and incident on w, then w is said to be an
   out-neighbor of v, and v is said to be an in-neighbor of w.
