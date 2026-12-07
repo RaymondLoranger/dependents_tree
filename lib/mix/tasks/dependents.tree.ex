@@ -23,7 +23,7 @@ defmodule Mix.Tasks.Dependents.Tree do
 
       $ dt --all
 
-  Print the dependents tree of project `map_sorter`:
+  Print the dependents tree for project root `map_sorter`:
 
       $ dt map_sorter
 
