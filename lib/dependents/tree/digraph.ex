@@ -1,6 +1,7 @@
 defmodule Dependents.Tree.Digraph do
   @moduledoc """
   This module converts a dependents tree into a directed digraph.
+
   It also maps each application vertex to its topological order.
   Finally, it recursively retrieves all direct and indirect out-neighbors
   reachable from a given application.
