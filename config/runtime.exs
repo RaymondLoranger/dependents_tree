@@ -1,7 +1,9 @@
 import Config
 
 defmodule ProjectFinder do
-  @spec local_app(Path.t()) :: String.t() | nil
+  alias Dependents.Tree
+
+  @spec local_app(Path.t()) :: Tree.app() | nil
   def local_app(abs_mix_exs_path) do
     case Regex.run(~r/app: :(\w+)/, File.read!(abs_mix_exs_path)) do
       [_, local_app] -> local_app
@@ -9,7 +11,7 @@ defmodule ProjectFinder do
     end
   end
 
-  @spec app_dir_entry(Path.t()) :: {String.t() | nil, Path.t() | nil}
+  @spec app_dir_entry(Path.t()) :: {Tree.app() | nil, Path.t() | nil}
   def app_dir_entry(abs_mix_exs_path) do
     # `Regex.run/3` returns all captures or nil if no match occurred.
     case Regex.run(~r|^(.+/\w+)/mix.exs$|, abs_mix_exs_path) do

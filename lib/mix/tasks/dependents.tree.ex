@@ -9,13 +9,13 @@ defmodule Mix.Tasks.Dependents.Tree do
     * `--all` - will print the dependents of _all_ local Elixir projects.
 
 
-    * a project root - will print only the dependents (direct and _indirect_)
-      of that project. The default is the current working directory, which is
-      assumed to be a project root.
+    * a project root basename - will print only the dependents (direct and
+      _indirect_) of that project.
 
 
     * an absolute or relative path - will print only the dependents of the
-      project at that path.
+      project at that path. The default is the current working directory,
+      which is assumed to be a project root.
 
   ## Examples
 
@@ -83,7 +83,7 @@ defmodule Mix.Tasks.Dependents.Tree do
   @spec maybe_write_table(Path.t()) :: :ok
   defp maybe_write_table(abs_dir) do
     case Tree.local_dir_apps()[abs_dir] do
-      app when is_binary(app) -> String.to_atom(app) |> write_table()
+      app when is_binary(app) -> write_table(app)
       nil -> IO.puts("#{inspect(abs_dir)} not a project root.")
     end
   end

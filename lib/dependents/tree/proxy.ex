@@ -15,12 +15,12 @@ defmodule Dependents.Tree.Proxy do
       iex> alias Dependents.Tree.Proxy
       iex> tree = Proxy.new()
       iex> %{
-      ...>   "log_reset" => [dependencies1 | dependents1],
-      ...>   "io_ansi_table" => [dependencies2 | dependents2]
+      ...>   "log_reset" => [dependency_count1 | dependents1],
+      ...>   "io_ansi_table" => [dependency_count2 | dependents2]
       ...> } = tree
       iex> Enum.all?(dependents1, &is_binary/1) and
       ...>   Enum.all?(dependents2, &is_binary/1) and
-      ...>   is_integer(dependencies1) and is_integer(dependencies2)
+      ...>   is_integer(dependency_count1) and is_integer(dependency_count2)
       true
   """
   @spec new :: Tree.t()

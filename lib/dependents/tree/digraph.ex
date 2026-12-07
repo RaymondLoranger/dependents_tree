@@ -69,7 +69,7 @@ defmodule Dependents.Tree.Digraph do
 
   defp dependents(digraph, [app | apps], dependents) do
     neighbors = :digraph.out_neighbours(digraph, app)
-    # More efficient than `apps ++ neighbors` and `deps ++ neighbors`.
+    # More efficient than `apps ++ neighbors` and `dependents ++ neighbors`.
     dependents(digraph, neighbors ++ apps, neighbors ++ dependents)
   end
 end
