@@ -136,7 +136,7 @@ defmodule Dependents.Tree.Proxy do
   end
 
   @spec mix_text(Path.t()) :: String.t()
-  def mix_text(abs_project_dir) do
+  defp mix_text(abs_project_dir) do
     Path.join(abs_project_dir, "mix.exs") |> File.read!()
   end
 
