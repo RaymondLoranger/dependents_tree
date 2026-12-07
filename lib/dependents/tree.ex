@@ -91,7 +91,7 @@ defmodule Dependents.Tree do
       {"c:/Users/Ray/Documents/ex_dev/projects/cards",
        "c:/Users/Ray/Documents/ex_dev/projects/identicon"}
   """
-  @spec local_app_dirs :: %{String.t() => Path.t()}
+  @spec local_app_dirs :: %{app => Path.t()}
   def local_app_dirs, do: get_env(:local_app_dirs)
 
   @doc """
@@ -104,7 +104,7 @@ defmodule Dependents.Tree do
       iex> "map_sorter" in local_apps and "io_ansi_table" in local_apps
       true
   """
-  @spec local_apps :: [String.t()]
+  @spec local_apps :: [app]
   def local_apps, do: get_env(:local_apps)
 
   @doc """
@@ -121,7 +121,7 @@ defmodule Dependents.Tree do
       iex> {app1, app2}
       {"cards", "identikon"}
   """
-  @spec local_dir_apps :: %{Path.t() => String.t()}
+  @spec local_dir_apps :: %{Path.t() => app}
   def local_dir_apps, do: get_env(:local_dir_apps)
 
   @doc """
