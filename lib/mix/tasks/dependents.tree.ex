@@ -6,16 +6,16 @@ defmodule Mix.Tasks.Dependents.Tree do
 
   ## Command line options
 
-    * `--all` - will print the dependents of _all_ local Elixir projects.
+    * `--all` - will print the dependents tree of _all_ local Elixir projects.
 
 
-    * a project root basename - will print only the dependents (direct and
-      _indirect_) of that project.
+    * a project root basename - will print the dependents tree only for the
+      dependents (direct and _indirect_) of that project.
 
 
-    * an absolute or relative path - will print only the dependents of the
-      project at that path. The default is the current working directory,
-      which is assumed to be a project root.
+    * an absolute or relative path - will print the dependents tree only for the
+      dependents of the project at that path. The default is the current working
+      directory, which is assumed to be a project root.
 
   ## Examples
 
