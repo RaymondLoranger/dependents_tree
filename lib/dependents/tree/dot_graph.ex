@@ -109,7 +109,7 @@ defmodule Dependents.Tree.DotGraph do
         "persist_config" => ["noaa_observations"]
       }
   """
-  @spec to_tree({String.t(), Path.t()}, [String.t()]) :: Tree.t()
+  @spec to_tree({Tree.app(), Path.t()}, [Tree.app()]) :: Tree.t()
   def to_tree({local_app, app_dir} = _local_app_dir_entry, [_ | _] = local_apps)
       when is_binary(local_app) and is_binary(app_dir) do
     {:ok, io} = deps_tree(app_dir) |> StringIO.open()
